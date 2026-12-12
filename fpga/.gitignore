@@ -1,0 +1,23 @@
+# Toolchain & downloads
+penv_linux/
+*.tgz
+*.tgz.part
+__pycache__/
+*.pyc
+
+# FPGA & Firmware build artifacts
+**/build/
+*.bit
+*.svf
+*.jed
+*.json
+*.config
+*.log
+*.o
+**/firmware/firmware.elf
+**/firmware/firmware.hex
+**/firmware/firmware.bin
+
+# Keep MachXO3 trellis-db-overlay JSON database files
+!trellis-db-overlay/*.json
+!trellis-db-overlay/**/*.json

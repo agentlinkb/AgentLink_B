@@ -1,0 +1,1 @@
+#ifndef __BSP_WCH_H__\n#define __BSP_WCH_H__\n#endif\n

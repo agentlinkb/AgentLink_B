@@ -1,0 +1,1 @@
+/* AgentLink protocol parser implementation */\n#include 'agentlink/protocol.h'\n

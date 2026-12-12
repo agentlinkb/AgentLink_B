@@ -1,0 +1,1 @@
+# AgentLink BSP for WCH\nCH32H417 Dual-Core RISC-V (V5F 400MHz + V3F 150MHz) support.\n

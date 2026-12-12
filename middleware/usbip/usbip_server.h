@@ -1,0 +1,1 @@
+#ifndef __USBIP_SERVER_H__\n#define __USBIP_SERVER_H__\n#endif\n

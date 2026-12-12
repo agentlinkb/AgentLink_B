@@ -1,0 +1,8 @@
+.platformio/
+penv/
+penv_*/
+core_dir/
+projects/
+__pycache__/
+*.pyc
+*.log

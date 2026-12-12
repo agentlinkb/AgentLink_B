@@ -1,0 +1,10 @@
+# PlatformIO & Python caches
+.pio/
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs & temporary files
+*.log
+wget-log
+.DS_Store
