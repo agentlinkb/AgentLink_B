@@ -3,7 +3,7 @@
 #   V5F: USBSS HOST + MSC + FAT (0x00010000)
 
 ifeq ($(OS),Windows_NT)
-    PYTHON  ?= C:/Users/jason/AppData/Local/Programs/Python/Python313-32/python.exe
+    PYTHON  ?= python
     RM      := powershell -Command "Remove-Item -Force
 else
     PYTHON  ?= python3

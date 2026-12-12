@@ -4,44 +4,14 @@ TARGET       := $(PROJECT_NAME).elf
 HEX_FILE     := $(PROJECT_NAME).hex
 BIN_FILE     := $(PROJECT_NAME).bin
 
+SDK_ROOT     := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
+RISCV_PREFER := gcc12
+include $(SDK_ROOT)/tools/mk/riscv_toolchain.mk
+
 ifeq ($(OS),Windows_NT)
-    INTERNAL_RISCV := $(abspath ../../../tools/toolchain/riscv-wch-gcc12/bin)
-    ifneq ($(wildcard $(INTERNAL_RISCV)/riscv-wch-elf-gcc.exe),)
-        RISCV_TOOLCHAIN ?= $(INTERNAL_RISCV)
-    else
-        TOOLCHAIN_BASE  ?= D:/code/netlink/tool/MounRiverStudio/MounRiver_Studio2/resources/app/resources/win32/components/WCH/Toolchain
-        RISCV_TOOLCHAIN ?= $(TOOLCHAIN_BASE)/RISC-V Embedded GCC12/bin
-    endif
-    export PATH := $(RISCV_TOOLCHAIN):$(PATH)
-    CC      := riscv-wch-elf-gcc
-    AS      := $(CC)
-    OBJCOPY := riscv-wch-elf-objcopy
-    SIZE    := riscv-wch-elf-size
-    SPECS_FLAGS := --specs=nano.specs --specs=nosys.specs
     MKDIR   := powershell -Command "New-Item -ItemType Directory -Force -Path
     RM      := powershell -Command "Remove-Item -Recurse -Force
 else
-    INTERNAL_RISCV := $(abspath ../../../tools/toolchain/riscv-wch-gcc12/bin)
-    ifneq ($(wildcard $(INTERNAL_RISCV)/riscv-wch-elf-gcc),)
-        export PATH := $(INTERNAL_RISCV):$(PATH)
-        CC      := $(INTERNAL_RISCV)/riscv-wch-elf-gcc
-        AS      := $(CC)
-        OBJCOPY := $(INTERNAL_RISCV)/riscv-wch-elf-objcopy
-        SIZE    := $(INTERNAL_RISCV)/riscv-wch-elf-size
-        SPECS_FLAGS := --specs=nano.specs --specs=nosys.specs
-    else ifneq ($(shell which riscv-wch-elf-gcc 2>/dev/null),)
-        CC      := riscv-wch-elf-gcc
-        AS      := $(CC)
-        OBJCOPY := riscv-wch-elf-objcopy
-        SIZE    := riscv-wch-elf-size
-        SPECS_FLAGS := --specs=nano.specs --specs=nosys.specs
-    else ifneq ($(shell which riscv64-unknown-elf-gcc 2>/dev/null),)
-        CC      := riscv64-unknown-elf-gcc
-        AS      := $(CC)
-        OBJCOPY := riscv64-unknown-elf-objcopy
-        SIZE    := riscv64-unknown-elf-size
-        SPECS_FLAGS := --specs=picolibc.specs
-    endif
     MKDIR   := mkdir -p
     RM      := rm -rf
 endif

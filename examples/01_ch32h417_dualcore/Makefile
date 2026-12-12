@@ -1,20 +1,26 @@
 # Top-level Makefile for CH32H417 Dual-Core Demo
 
+SDK_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
+
 ifeq ($(OS),Windows_NT)
-    PYTHON      ?= C:/Users/jason/AppData/Local/Programs/Python/Python313-32/python.exe
+    PYTHON      ?= python
     RM          := powershell -Command "Remove-Item -Force
-    OPENOCD     := D:/code/netlink/tool/MounRiverStudio/MounRiver_Studio2/resources/app/resources/win32/components/WCH/OpenOCD/OpenOCD/bin/openocd.exe
-    OPENOCD_CFG := D:/code/netlink/tool/MounRiverStudio/MounRiver_Studio2/resources/app/resources/win32/components/WCH/OpenOCD/OpenOCD/bin/wch-dual-core.cfg
+    OPENOCD     ?= openocd.exe
+    OPENOCD_CFG ?= wch-dual-core.cfg
 else
     PYTHON      ?= python3
     RM          := rm -f
-    INTERNAL_OPENOCD := $(abspath ../../tools/toolchain/openocd/bin/openocd)
-    ifneq ($(wildcard $(INTERNAL_OPENOCD)),)
-        OPENOCD     := $(INTERNAL_OPENOCD)
-        OPENOCD_CFG := $(abspath ../../tools/toolchain/openocd/bin/wch-dual-core.cfg)
+    _OC_BIN_1   := $(SDK_ROOT)/tools/toolchain/OpenOCD/OpenOCD/bin/openocd
+    _OC_BIN_2   := $(SDK_ROOT)/tools/toolchain/openocd/bin/openocd
+    ifneq ($(wildcard $(_OC_BIN_1)),)
+        OPENOCD     := $(_OC_BIN_1)
+        OPENOCD_CFG := $(SDK_ROOT)/tools/toolchain/OpenOCD/OpenOCD/bin/wch-dual-core.cfg
+    else ifneq ($(wildcard $(_OC_BIN_2)),)
+        OPENOCD     := $(_OC_BIN_2)
+        OPENOCD_CFG := $(SDK_ROOT)/tools/toolchain/openocd/bin/wch-dual-core.cfg
     else
-        OPENOCD     := /mnt/d/code/netlink/tool/MounRiverStudio/MounRiver_Studio2/resources/app/resources/win32/components/WCH/OpenOCD/OpenOCD/bin/openocd.exe
-        OPENOCD_CFG := /mnt/d/code/netlink/tool/MounRiverStudio/MounRiver_Studio2/resources/app/resources/win32/components/WCH/OpenOCD/OpenOCD/bin/wch-dual-core.cfg
+        OPENOCD     ?= openocd
+        OPENOCD_CFG ?= wch-dual-core.cfg
     endif
 endif
 

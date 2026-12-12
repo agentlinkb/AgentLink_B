@@ -1,10 +1,6 @@
-SDK_ROOT  := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
-GCC_BIN   := $(SDK_ROOT)/tools/toolchain/Toolchain/RISC-V Embedded GCC15/bin
-CC        := "$(GCC_BIN)/riscv32-wch-elf-gcc"
-LD        := "$(GCC_BIN)/riscv32-wch-elf-gcc"
-OBJCOPY   := "$(GCC_BIN)/riscv32-wch-elf-objcopy"
-OBJDUMP   := "$(GCC_BIN)/riscv32-wch-elf-objdump"
-SIZE      := "$(GCC_BIN)/riscv32-wch-elf-size"
+SDK_ROOT     := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
+RISCV_PREFER := gcc15
+include $(SDK_ROOT)/tools/mk/riscv_toolchain.mk
 
 CFLAGS    := -march=rv32i -mabi=ilp32 -Os -nostartfiles -ffreestanding \
              -I. -Wall -Wno-unused-parameter
