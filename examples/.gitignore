@@ -4,3 +4,5 @@
 *.map
 obj/
 .pio/
+*.o
+*.orig
