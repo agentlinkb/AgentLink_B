@@ -1,0 +1,100 @@
+name: Build Firmware & FPGA Matrix
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - ".github/workflows/build-builder-image.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      builder_image:
+        description: Override GHCR builder image tag
+        required: false
+        default: ghcr.io/agentlinkb/agentlink-builder:latest
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.env }}
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ inputs.builder_image || 'ghcr.io/agentlinkb/agentlink-builder:latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - env: machxo3l_picorv32_soc
+            workdir: .
+          - env: stm32l476
+            workdir: examples/02_stm32l476_blinky
+          - env: disco_l562qe
+            workdir: examples/04_stm32l562_blinky
+          - env: gd32f407
+            workdir: examples/03_gd32f407_blinky
+          - env: ch32h417_dualcore
+            workdir: .
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Link pre-baked cloud toolchains
+        run: |
+          set -euo pipefail
+          mkdir -p platformio fpga tools
+
+          if [ -d /opt/platformio ] && [ ! -e platformio/.platformio ]; then
+            ln -s /opt/platformio platformio/.platformio
+          fi
+          if [ -d /opt/fpga-penv ] && [ ! -e fpga/penv_linux ]; then
+            ln -s /opt/fpga-penv fpga/penv_linux
+          fi
+          if [ -d /opt/wch-toolchain ] && [ ! -e tools/toolchain ]; then
+            ln -s /opt/wch-toolchain tools/toolchain
+          fi
+
+          export PLATFORMIO_CORE_DIR=/opt/platformio
+          export PATH="/opt/fpga-penv/bin:/opt/pio-penv/bin:/opt/wch-toolchain/bin:${PATH}"
+          echo "PLATFORMIO_CORE_DIR=/opt/platformio" >> "$GITHUB_ENV"
+          echo "/opt/fpga-penv/bin" >> "$GITHUB_PATH"
+          echo "/opt/pio-penv/bin" >> "$GITHUB_PATH"
+          if [ -d /opt/wch-toolchain/bin ]; then
+            echo "/opt/wch-toolchain/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Build target (${{ matrix.env }})
+        run: |
+          set -euo pipefail
+          TARGET_DIR="${{ matrix.workdir }}"
+          if [ ! -f "${TARGET_DIR}/platformio.ini" ]; then
+            TARGET_DIR="."
+          fi
+          echo "Building env '${{ matrix.env }}' from '${TARGET_DIR}'"
+          pio run -d "${TARGET_DIR}" -e "${{ matrix.env }}"
+
+      - name: Collect build outputs
+        id: collect
+        run: |
+          set -euo pipefail
+          OUT_DIR="artifacts/${{ matrix.env }}"
+          mkdir -p "${OUT_DIR}"
+          find .pio/build examples fpga -maxdepth 5 -type f \
+            \( -name "*.bin" -o -name "*.hex" -o -name "*.elf" -o -name "*.bit" -o -name "*.jed" \) \
+            -exec cp -v {} "${OUT_DIR}/" \; 2>/dev/null || true
+          ls -la "${OUT_DIR}"
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.env }}
+          path: artifacts/${{ matrix.env }}/
+          if-no-files-found: warn
+          retention-days: 14
