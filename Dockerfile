@@ -61,7 +61,7 @@ RUN if [ -n "${MRS_TARBALL_URL}" ]; then \
 # Sanity checks
 RUN set -eu; \
     pio --version; \
-    pio pkg list -g -p; \
+    pio pkg list -g --only-platforms; \
     yowasp-yosys --version; \
     yowasp-nextpnr-machxo2 --version; \
     yowasp-ecppack --version; \
