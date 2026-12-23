@@ -45,7 +45,7 @@ RUN python3 -m venv /opt/fpga-penv \
     && /opt/fpga-penv/bin/pip install --no-cache-dir \
         yowasp-yosys \
         yowasp-nextpnr-machxo2 \
-        yowasp-ecppack
+        yowasp-nextpnr-ecp5
 
 # Optional WCH / MounRiver Studio (MRS) toolchain for CH32H417 dual-core builds
 RUN if [ -n "${MRS_TARBALL_URL}" ]; then \
