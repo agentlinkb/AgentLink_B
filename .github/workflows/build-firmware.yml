@@ -90,14 +90,7 @@ jobs:
             EXTRA_ARGS="-t ${{ matrix.target }}"
           fi
           echo "Building '${{ matrix.name }}' (env='${{ matrix.env }}', dir='${TARGET_DIR}', target='${{ matrix.target }}')"
-          PIO_RC=0
-          pio run -d "${TARGET_DIR}" -e "${{ matrix.env }}" ${EXTRA_ARGS} > /tmp/build.log 2>&1 || PIO_RC=$?
-          cat /tmp/build.log
-          if [ "$PIO_RC" -ne 0 ]; then
-            ERR_TAIL=$(tail -n 25 /tmp/build.log | sed 's/%/%25/g' | tr '\n' ' ' | tail -c 1400)
-            echo "::error title=${{ matrix.name }} build failed::${ERR_TAIL}"
-            exit "$PIO_RC"
-          fi
+          pio run -d "${TARGET_DIR}" -e "${{ matrix.env }}" ${EXTRA_ARGS}
 
       - name: Collect build outputs
         id: collect
