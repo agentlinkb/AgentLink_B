@@ -48,17 +48,17 @@ jobs:
 
       - name: Link pre-baked cloud toolchains
         run: |
-          set -euo pipefail
+          set -eu
           mkdir -p platformio fpga tools
 
           if [ -d /opt/platformio ] && [ ! -e platformio/.platformio ]; then
-            ln -s /opt/platformio platformio/.platformio
+            ln -sfn /opt/platformio platformio/.platformio
           fi
           if [ -d /opt/fpga-penv ] && [ ! -e fpga/penv_linux ]; then
-            ln -s /opt/fpga-penv fpga/penv_linux
+            ln -sfn /opt/fpga-penv fpga/penv_linux
           fi
           if [ -d /opt/wch-toolchain ] && [ ! -e tools/toolchain ]; then
-            ln -s /opt/wch-toolchain tools/toolchain
+            ln -sfn /opt/wch-toolchain tools/toolchain
           fi
 
           export PLATFORMIO_CORE_DIR=/opt/platformio
@@ -72,7 +72,7 @@ jobs:
 
       - name: Build target (${{ matrix.env }})
         run: |
-          set -euo pipefail
+          set -eu
           TARGET_DIR="${{ matrix.workdir }}"
           if [ ! -f "${TARGET_DIR}/platformio.ini" ]; then
             TARGET_DIR="."
@@ -83,7 +83,7 @@ jobs:
       - name: Collect build outputs
         id: collect
         run: |
-          set -euo pipefail
+          set -eu
           OUT_DIR="artifacts/${{ matrix.env }}"
           mkdir -p "${OUT_DIR}"
           find .pio/build examples fpga -maxdepth 5 -type f \
