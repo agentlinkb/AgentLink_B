@@ -94,7 +94,7 @@ jobs:
           pio run -d "${TARGET_DIR}" -e "${{ matrix.env }}" ${EXTRA_ARGS} > /tmp/build.log 2>&1 || PIO_RC=$?
           cat /tmp/build.log
           if [ "$PIO_RC" -ne 0 ]; then
-            ERR_TAIL=$(tail -n 35 /tmp/build.log | sed 's/%/%25/g' | tr '\n' ' ' | cut -c1-1500)
+            ERR_TAIL=$(tail -n 25 /tmp/build.log | sed 's/%/%25/g' | tr '\n' ' ' | tail -c 1400)
             echo "::error title=${{ matrix.name }} build failed::${ERR_TAIL}"
             exit "$PIO_RC"
           fi

@@ -81,7 +81,9 @@ INCLUDES := -I./User \
             -I$(LWIP_SRC)/include \
             -I$(LWIP_ETH)
 
-CFLAGS := -march=rv32imac -mabi=ilp32 -msmall-data-limit=0 -mno-save-restore
+# GCC 12+/13+ (ISA spec 20191213) splits Zicsr out of I; enable _zicsr when supported.
+MARCH_FLAG := $(shell if $(CC) -march=rv32imac_zicsr -mabi=ilp32 -x c -E /dev/null >/dev/null 2>&1; then printf '%s' '-march=rv32imac_zicsr'; else printf '%s' '-march=rv32imac'; fi)
+CFLAGS := $(MARCH_FLAG) -mabi=ilp32 -msmall-data-limit=0 -mno-save-restore
 CFLAGS += -fmax-errors=20 -Os -fmessage-length=0 -fsigned-char
 CFLAGS += -ffunction-sections -fdata-sections -g -DCore_V5F
 CFLAGS += $(INCLUDES) $(SPECS_FLAGS) -std=gnu99
