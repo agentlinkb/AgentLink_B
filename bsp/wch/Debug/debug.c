@@ -225,5 +225,14 @@ __attribute__((used)) void *_sbrk(ptrdiff_t incr)
     return curbrk - incr;
 }
 
-
-
+#ifdef __PICOLIBC__
+#include <stdio.h>
+static int _wch_picolibc_putc(char c, FILE *file)
+{
+    (void)file;
+    _write(1, &c, 1);
+    return (unsigned char)c;
+}
+static FILE _wch_picolibc_stdio = FDEV_SETUP_STREAM(_wch_picolibc_putc, NULL, NULL, _FDEV_SETUP_WRITE);
+FILE *const stdout = &_wch_picolibc_stdio;
+#endif

@@ -43,7 +43,7 @@ RUN python3 -m venv /opt/pio-penv \
 RUN python3 -m venv /opt/fpga-penv \
     && /opt/fpga-penv/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/fpga-penv/bin/pip install --no-cache-dir \
-        yowasp-yosys \
+        yowasp-yosys==0.70.0.0.post1259 \
         yowasp-nextpnr-machxo2 \
         yowasp-nextpnr-ecp5
 
