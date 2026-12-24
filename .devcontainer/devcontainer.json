@@ -1,0 +1,23 @@
+{
+  "name": "AgentLink_B Cloud Builder",
+  "image": "ghcr.io/agentlinkb/agentlink-builder:latest",
+  "remoteUser": "root",
+  "workspaceFolder": "/workspaces/AgentLink_B",
+  "postCreateCommand": "mkdir -p platformio fpga && ln -sfn /opt/platformio platformio/.platformio && ln -sfn /opt/fpga-penv fpga/penv_linux",
+  "remoteEnv": {
+    "PLATFORMIO_CORE_DIR": "/opt/platformio"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-python.python",
+        "ms-vscode.makefile-tools"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/fpga-penv/bin/python",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}
