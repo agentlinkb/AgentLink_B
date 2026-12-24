@@ -4,7 +4,7 @@ include $(SDK_ROOT)/tools/mk/riscv_toolchain.mk
 
 CFLAGS    := -march=rv32i -mabi=ilp32 -Os -nostartfiles -ffreestanding \
              -I. -Wall -Wno-unused-parameter
-LDFLAGS   := -march=rv32i -mabi=ilp32 -T linker.ld -nostartfiles -ffreestanding -Wl,--gc-sections
+LDFLAGS   := -march=rv32i -mabi=ilp32 -T linker.ld -nostartfiles -ffreestanding $(SPECS_FLAGS) -Wl,--gc-sections
 
 OBJS      := startup.o main.o
 
