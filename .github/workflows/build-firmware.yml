@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   build:
-    name: Build ${{ matrix.env }}
+    name: Build ${{ matrix.name }}
     runs-on: ubuntu-latest
     container:
       image: ${{ inputs.builder_image || 'ghcr.io/agentlinkb/agentlink-builder:latest' }}
@@ -31,16 +31,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - env: machxo3l_picorv32_soc
+          - name: machxo3l_picorv32_soc
+            env: machxo3l_picorv32_soc
             workdir: .
-          - env: stm32l476
+            target: custom_build
+          - name: stm32l476
+            env: nucleo_l476rg_cmsis
             workdir: examples/02_stm32l476_blinky
-          - env: disco_l562qe
+            target: ""
+          - name: disco_l562qe
+            env: disco_l562qe
             workdir: examples/04_stm32l562_blinky
-          - env: gd32f407
+            target: ""
+          - name: gd32f407
+            env: gd32f407
             workdir: examples/03_gd32f407_blinky
-          - env: ch32h417_dualcore
+            target: ""
+          - name: ch32h417_dualcore
+            env: ch32h417_dualcore
             workdir: .
+            target: custom_build
 
     steps:
       - name: Checkout repository
@@ -61,8 +71,6 @@ jobs:
             ln -sfn /opt/wch-toolchain tools/toolchain
           fi
 
-          export PLATFORMIO_CORE_DIR=/opt/platformio
-          export PATH="/opt/fpga-penv/bin:/opt/pio-penv/bin:/opt/wch-toolchain/bin:${PATH}"
           echo "PLATFORMIO_CORE_DIR=/opt/platformio" >> "$GITHUB_ENV"
           echo "/opt/fpga-penv/bin" >> "$GITHUB_PATH"
           echo "/opt/pio-penv/bin" >> "$GITHUB_PATH"
@@ -70,21 +78,25 @@ jobs:
             echo "/opt/wch-toolchain/bin" >> "$GITHUB_PATH"
           fi
 
-      - name: Build target (${{ matrix.env }})
+      - name: Build target (${{ matrix.name }})
         run: |
           set -eu
           TARGET_DIR="${{ matrix.workdir }}"
           if [ ! -f "${TARGET_DIR}/platformio.ini" ]; then
             TARGET_DIR="."
           fi
-          echo "Building env '${{ matrix.env }}' from '${TARGET_DIR}'"
-          pio run -d "${TARGET_DIR}" -e "${{ matrix.env }}"
+          EXTRA_ARGS=""
+          if [ -n "${{ matrix.target }}" ]; then
+            EXTRA_ARGS="-t ${{ matrix.target }}"
+          fi
+          echo "Building '${{ matrix.name }}' (env='${{ matrix.env }}', dir='${TARGET_DIR}', target='${{ matrix.target }}')"
+          pio run -d "${TARGET_DIR}" -e "${{ matrix.env }}" ${EXTRA_ARGS}
 
       - name: Collect build outputs
         id: collect
         run: |
           set -eu
-          OUT_DIR="artifacts/${{ matrix.env }}"
+          OUT_DIR="artifacts/${{ matrix.name }}"
           mkdir -p "${OUT_DIR}"
           find .pio/build examples fpga -maxdepth 5 -type f \
             \( -name "*.bin" -o -name "*.hex" -o -name "*.elf" -o -name "*.bit" -o -name "*.jed" \) \
@@ -94,7 +106,7 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.env }}
-          path: artifacts/${{ matrix.env }}/
+          name: firmware-${{ matrix.name }}
+          path: artifacts/${{ matrix.name }}/
           if-no-files-found: warn
           retention-days: 14
